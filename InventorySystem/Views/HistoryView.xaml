@@ -1,0 +1,230 @@
+﻿<UserControl x:Class="InventorySystem.Views.HistoryView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:InventorySystem.ViewModels"
+             xmlns:local="clr-namespace:InventorySystem.Helpers">
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="350"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- Yuqori panel - Qidiruv filtrlari -->
+        <Border Grid.Row="0" Grid.ColumnSpan="2" 
+                Style="{StaticResource CardPanel}" Margin="8,8,8,0">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- Inventar raqami bo'yicha -->
+                <StackPanel Grid.Column="0" Margin="0,0,16,0">
+                    <TextBlock Text="🔢 Inventar raqami bo'yicha" 
+                               Style="{StaticResource FormLabel}"/>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBox Text="{Binding SearchInventoryNumber, UpdateSourceTrigger=PropertyChanged}"/>
+                        <Button Grid.Column="1" 
+                                Content="🔍" 
+                                Command="{Binding SearchByInventoryCommand}"
+                                Style="{StaticResource PrimaryButton}"/>
+                    </Grid>
+                </StackPanel>
+
+                <!-- Hodim bo'yicha -->
+                <StackPanel Grid.Column="1" Margin="0,0,16,0">
+                    <TextBlock Text="👤 Hodim bo'yicha" 
+                               Style="{StaticResource FormLabel}"/>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <ComboBox ItemsSource="{Binding Employees}"
+                                  SelectedItem="{Binding SelectedEmployee}"
+                                  DisplayMemberPath="DisplayName"/>
+                        <Button Grid.Column="1" 
+                                Content="🔍" 
+                                Command="{Binding SearchByEmployeeCommand}"
+                                Style="{StaticResource PrimaryButton}"/>
+                    </Grid>
+                </StackPanel>
+
+                <!-- Sana oralig'i -->
+                <StackPanel Grid.Column="2" Margin="0,0,16,0">
+                    <TextBlock Text="📅 Sana oralig'i" 
+                               Style="{StaticResource FormLabel}"/>
+                    <StackPanel Orientation="Horizontal">
+                        <DatePicker SelectedDate="{Binding DateFrom}" 
+                                    Width="120" Margin="0,4,8,4"/>
+                        <TextBlock Text="—" VerticalAlignment="Center"/>
+                        <DatePicker SelectedDate="{Binding DateTo}" 
+                                    Width="120" Margin="8,4,0,4"/>
+                    </StackPanel>
+                </StackPanel>
+
+                <!-- Umumiy tugmalar -->
+                <StackPanel Grid.Column="3" VerticalAlignment="Bottom">
+                    <Button Content="📋 Barchasini ko'rish" 
+                            Command="{Binding SearchAllCommand}"
+                            Style="{StaticResource SecondaryButton}"/>
+                    <Button Content="🧹 Tozalash" 
+                            Command="{Binding ClearSearchCommand}"
+                            Style="{StaticResource SecondaryButton}"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Chap panel - Tarix jadvali -->
+        <Border Grid.Row="1" Grid.Column="0" Style="{StaticResource CardPanel}">
+            <DockPanel>
+                <!-- Statistika -->
+                <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,12">
+                    <TextBlock Text="📋 TARIX" 
+                               FontSize="16" FontWeight="SemiBold"/>
+                    <TextBlock Text="{Binding SearchInfo}" 
+                               Foreground="Gray" 
+                               Margin="16,0,0,0"
+                               VerticalAlignment="Center"/>
+                </StackPanel>
+
+                <!-- Eksport tugmasi -->
+                <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,8">
+                    <Button Content="📤 CSV ga eksport" 
+                            Command="{Binding ExportCommand}"
+                            Style="{StaticResource SecondaryButton}"/>
+                </StackPanel>
+
+                <!-- DataGrid -->
+                <DataGrid ItemsSource="{Binding HistoryRecords}">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Sana" 
+                                            Binding="{Binding ActionDate, StringFormat=dd.MM.yyyy HH:mm}" 
+                                            Width="130"/>
+                        <DataGridTextColumn Header="Jihoz" 
+                                            Binding="{Binding Equipment.Name}" 
+                                            Width="*"/>
+                        <DataGridTextColumn Header="Inv. raqami" 
+                                            Binding="{Binding Equipment.InventoryNumber}" 
+                                            Width="100"/>
+                        <DataGridTextColumn Header="Amal" 
+                                            Binding="{Binding ActionType}" 
+                                            Width="100"/>
+                        <DataGridTextColumn Header="Kimdan" 
+                                            Width="150">
+                            <DataGridTextColumn.Binding>
+                                <Binding Path="FromEmployee.FullName" 
+                                         FallbackValue="Ombor"
+                                         TargetNullValue="Ombor"/>
+                            </DataGridTextColumn.Binding>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Header="Kimga" 
+                                            Width="150">
+                            <DataGridTextColumn.Binding>
+                                <Binding Path="ToEmployee.FullName" 
+                                         FallbackValue="Ombor"
+                                         TargetNullValue="Ombor"/>
+                            </DataGridTextColumn.Binding>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Header="Miqdor" 
+                                            Binding="{Binding Quantity}" 
+                                            Width="60"/>
+                        <DataGridTextColumn Header="Izoh" 
+                                            Binding="{Binding Note}" 
+                                            Width="150"/>
+                    </DataGrid.Columns>
+
+                    <!-- Amal turiga qarab rang berish -->
+                    <DataGrid.RowStyle>
+                        <Style TargetType="DataGridRow">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding ActionType}" Value="Biriktirildi">
+                                    <Setter Property="Background" Value="#E8F5E9"/>
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding ActionType}" Value="O'tkazildi">
+                                    <Setter Property="Background" Value="#FFF3E0"/>
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding ActionType}" Value="Olib qo'yildi">
+                                    <Setter Property="Background" Value="#FFEBEE"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </DataGrid.RowStyle>
+                </DataGrid>
+            </DockPanel>
+        </Border>
+
+        <!-- O'ng panel - Hodimning jihozlari -->
+        <Border Grid.Row="1" Grid.Column="1" Style="{StaticResource CardPanel}">
+            <DockPanel>
+                <TextBlock DockPanel.Dock="Top" 
+                           FontSize="16" FontWeight="SemiBold" 
+                           Margin="0,0,0,12"
+                           TextWrapping="Wrap">
+                    <Run Text="📦 "/>
+                    <Run Text="{Binding SelectedEmployee.FullName, FallbackValue='Hodim tanlang'}"/>
+                    <Run Text=" ning jihozlari"/>
+                </TextBlock>
+
+                <TextBlock DockPanel.Dock="Top" 
+                           Text="(Hozirgi va oldingi barcha jihozlar)" 
+                           Foreground="Gray" 
+                           Margin="0,0,0,8"/>
+
+                <DataGrid ItemsSource="{Binding EmployeeEquipments}">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Inv. raqami" 
+                                            Binding="{Binding InventoryNumber}" 
+                                            Width="100"/>
+                        <DataGridTextColumn Header="Nomi" 
+                                            Binding="{Binding Name}" 
+                                            Width="*"/>
+                        <DataGridTextColumn Header="Holati" 
+                                            Width="100">
+                            <DataGridTextColumn.Binding>
+                                <Binding Path="CurrentAssignment" 
+                                         FallbackValue="Biriktirilmagan">
+                                    <Binding.Converter>
+                                        <local:AssignmentStatusConverter/>
+                                    </Binding.Converter>
+                                </Binding>
+                            </DataGridTextColumn.Binding>
+                        </DataGridTextColumn>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </DockPanel>
+        </Border>
+
+        <!-- Pastki panel - Rang tushuntirish -->
+        <Border Grid.Row="2" Grid.ColumnSpan="2" 
+                Style="{StaticResource CardPanel}" Margin="8,0,8,8">
+            <StackPanel Orientation="Horizontal">
+                <TextBlock Text="📌 Ranglar:" FontWeight="Bold" Margin="0,0,16,0"/>
+
+                <Border Width="16" Height="16" Background="#E8F5E9" 
+                        CornerRadius="2" Margin="0,0,4,0"/>
+                <TextBlock Text="Biriktirildi" Margin="0,0,16,0"/>
+
+                <Border Width="16" Height="16" Background="#FFF3E0" 
+                        CornerRadius="2" Margin="0,0,4,0"/>
+                <TextBlock Text="O'tkazildi" Margin="0,0,16,0"/>
+
+                <Border Width="16" Height="16" Background="#FFEBEE" 
+                        CornerRadius="2" Margin="0,0,4,0"/>
+                <TextBlock Text="Olib qo'yildi" Margin="0,0,16,0"/>
+            </StackPanel>
+        </Border>
+    </Grid>
+</UserControl>

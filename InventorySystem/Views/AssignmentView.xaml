@@ -1,0 +1,239 @@
+﻿<UserControl x:Class="InventorySystem.Views.AssignmentView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:InventorySystem.ViewModels">
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="300"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- Yuqori panel - Hodim tanlash -->
+        <Border Grid.Row="0" Grid.ColumnSpan="3" 
+                Style="{StaticResource CardPanel}" Margin="8,8,8,0">
+            <StackPanel>
+                <TextBlock Text="👤 Hodimni tanlang" 
+                           FontSize="16" FontWeight="SemiBold" 
+                           Margin="0,0,0,8"/>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <ComboBox Grid.Column="0"
+                              ItemsSource="{Binding Employees}"
+                              SelectedItem="{Binding SelectedEmployee}"
+                              FontSize="14"
+                              Padding="12">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock>
+                                    <Run Text="{Binding FullName}" FontWeight="SemiBold"/>
+                                    <Run Text=" - "/>
+                                    <Run Text="{Binding Position}" Foreground="Gray"/>
+                                </TextBlock>
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+                    <Button Grid.Column="1" 
+                            Content="🔄" 
+                            Command="{Binding RefreshCommand}"
+                            Style="{StaticResource SecondaryButton}"
+                            ToolTip="Ma'lumotlarni yangilash"/>
+                </Grid>
+            </StackPanel>
+        </Border>
+
+        <!-- Chap panel - Bo'sh jihozlar (Omborda) -->
+        <Border Grid.Row="1" Grid.Column="0" Style="{StaticResource CardPanel}">
+            <DockPanel>
+                <TextBlock DockPanel.Dock="Top" 
+                           Text="📦 Biriktirilmagan jihozlar" 
+                           FontSize="16" FontWeight="SemiBold" 
+                           Margin="0,0,0,12"/>
+
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    
+                <DataGrid ItemsSource="{Binding AvailableEquipments}"
+                           ScrollViewer.VerticalScrollBarVisibility="Auto"
+                           ScrollViewer.CanContentScroll="True"
+                           MaxHeight="1100"
+                          SelectedItem="{Binding SelectedAvailableEquipment, Mode=TwoWay}">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Inv. raqami" 
+                                            Binding="{Binding InventoryNumber}" 
+                                            Width="100"/>
+                        <DataGridTextColumn Header="Nomi" 
+                                            Binding="{Binding Name}" 
+                                            Width="*"/>
+                        <DataGridTextColumn Header="Turi" 
+                                            Binding="{Binding TypeName}" 
+                                            Width="100"/>
+                        <DataGridTextColumn Header="Miqdor" 
+                                            Binding="{Binding Quantity}" 
+                                            Width="60"/>
+                    </DataGrid.Columns>
+                    <DataGrid.RowStyle>
+                        <Style TargetType="DataGridRow">
+                            <Setter Property="Background" Value="#E8F5E9"/>
+                        </Style>
+                    </DataGrid.RowStyle>
+                </DataGrid>
+                </ScrollViewer>
+            </DockPanel>
+        </Border>
+
+        <!-- O'rta panel - Biriktirilgan jihozlar -->
+        <Border Grid.Row="1" Grid.Column="1" Style="{StaticResource CardPanel}">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+                    <TextBlock FontSize="16" FontWeight="SemiBold">
+                        <Run Text="🔗 "/>
+                        <Run Text="{Binding SelectedEmployee.FullName, FallbackValue='Hodim tanlanmagan'}"/>
+                        <Run Text=" ga biriktirilgan"/>
+                    </TextBlock>
+                </StackPanel>
+
+                <DataGrid ItemsSource="{Binding AssignedEquipments}"
+                          ScrollViewer.VerticalScrollBarVisibility="Auto"
+                          ScrollViewer.CanContentScroll="True"
+                          MaxHeight="1100"
+                          SelectedItem="{Binding SelectedAssignedEquipment, Mode=TwoWay}">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Inv. raqami" 
+                            Binding="{Binding InventoryNumber}" 
+                            Width="100"/>
+                        <DataGridTextColumn Header="Nomi" 
+                            Binding="{Binding Name}" 
+                            Width="*"/>
+                        <DataGridTextColumn Header="Miqdori" 
+                            Binding="{Binding Quantity}" 
+                            Width="70"/>
+                        <DataGridTextColumn Header="Sana" 
+                            Binding="{Binding CurrentAssignment.AssignedDate, 
+                                      StringFormat=dd.MM.yyyy}" 
+                            Width="90"/>
+                    </DataGrid.Columns>
+                    <DataGrid.RowStyle>
+                        <Style TargetType="DataGridRow">
+                            <Setter Property="Background" Value="#E3F2FD"/>
+                        </Style>
+                    </DataGrid.RowStyle>
+                </DataGrid>
+            </DockPanel>
+        </Border>
+
+        <!-- O'ng panel - Amallar -->
+        <Border Grid.Row="1" Grid.Column="2" Style="{StaticResource CardPanel}">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <StackPanel>
+                    <TextBlock Text="⚙️ Amallar" 
+                               FontSize="16" FontWeight="SemiBold" 
+                               Margin="0,0,0,16"/>
+
+                    <!-- Umumiy parametrlar -->
+                    <TextBlock Text="📅 Sana" Style="{StaticResource FormLabel}"/>
+                    <DatePicker SelectedDate="{Binding AssignDate}" 
+                                Margin="4" Padding="8"/>
+
+                    <TextBlock Text="📝 Izoh (ixtiyoriy)" Style="{StaticResource FormLabel}"/>
+                    <TextBox Text="{Binding AssignNote, UpdateSourceTrigger=PropertyChanged}"
+                             TextWrapping="Wrap"
+                             AcceptsReturn="True"
+                             Height="60"/>
+
+                    <Separator Margin="0,16"/>
+
+                    <!-- BIRIKTIRISH bo'limi -->
+                    <TextBlock Text="➡️ BIRIKTIRISH" 
+                               FontSize="14" FontWeight="Bold" 
+                               Foreground="{StaticResource PrimaryBrush}"
+                               Margin="0,0,0,8"/>
+
+                    <TextBlock Text="Tanlangan bo'sh jihoz:" 
+                               Style="{StaticResource FormLabel}"/>
+                    <TextBlock Text="{Binding SelectedAvailableEquipment.DisplayInfo, 
+                                      FallbackValue='Jihoz tanlanmagan'}"
+                               FontWeight="SemiBold" Margin="4,0,4,8"/>
+
+                    <!-- Miqdor (qo'shimcha vositalar uchun) -->
+                    <StackPanel Visibility="{Binding CanEditQuantity, 
+                                             Converter={StaticResource BoolToVisibility}}">
+                        <TextBlock Style="{StaticResource FormLabel}">
+                            <Run Text="Miqdori (max: "/>
+                            <Run Text="{Binding MaxAssignQuantity, Mode=OneWay}"/>
+                            <Run Text=")"/>
+                        </TextBlock>
+                        <TextBox Text="{Binding AssignQuantity, UpdateSourceTrigger=PropertyChanged}"/>
+                    </StackPanel>
+
+                    <Button Content="✅ Hodimga biriktirish" 
+                            Command="{Binding AssignCommand}"
+                            Style="{StaticResource SuccessButton}"
+                            Margin="0,8"/>
+
+                    <Separator Margin="0,16"/>
+
+                    <!-- O'TKAZISH bo'limi -->
+                    <TextBlock Text="🔄 O'TKAZISH" 
+                               FontSize="14" FontWeight="Bold" 
+                               Foreground="#FF9800"
+                               Margin="0,0,0,8"/>
+
+                    <TextBlock Text="Tanlangan biriktirilgan jihoz:" 
+                               Style="{StaticResource FormLabel}"/>
+                    <TextBlock Text="{Binding SelectedAssignedEquipment.DisplayInfo, 
+                                      FallbackValue='Jihoz tanlanmagan'}"
+                               FontWeight="SemiBold" Margin="4,0,4,8"/>
+
+                    <TextBlock Text="Kimga o'tkazish:" Style="{StaticResource FormLabel}"/>
+                    <ComboBox ItemsSource="{Binding OtherEmployees}"
+                              SelectedItem="{Binding TransferToEmployee}"
+                              DisplayMemberPath="DisplayName"/>
+
+                    <Button Content="↔️ Boshqa hodimga o'tkazish" 
+                            Command="{Binding TransferCommand}"
+                            Style="{StaticResource PrimaryButton}"
+                            Background="#FF9800"
+                            Margin="0,8"/>
+
+                    <Separator Margin="0,16"/>
+
+                    <!-- OLIB QO'YISH bo'limi -->
+                    <TextBlock Text="⬅️ OLIB QO'YISH" 
+                               FontSize="14" FontWeight="Bold" 
+                               Foreground="#F44336"
+                               Margin="0,0,0,8"/>
+
+                    <Button Content="📤 Omborga qaytarish" 
+                            Command="{Binding UnassignCommand}"
+                            Style="{StaticResource DangerButton}"
+                            Margin="0,8"/>
+
+                    <!-- Yordam -->
+                    <Border Background="#FFF8E1" CornerRadius="4" 
+                            Padding="12" Margin="0,24,0,0">
+                        <TextBlock TextWrapping="Wrap" Foreground="#F57F17" FontSize="12">
+                            <Run FontWeight="Bold">💡 Qo'llanma:</Run>
+                            <LineBreak/>
+                            1. Yuqoridan hodimni tanlang
+                            <LineBreak/>
+                            2. Bo'sh jihozlardan birini tanlang
+                            <LineBreak/>
+                            3. "Biriktirish" tugmasini bosing
+                            <LineBreak/>
+                            <LineBreak/>
+                            Barcha amallar tarixga yozib boriladi!
+                        </TextBlock>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+        </Border>
+    </Grid>
+</UserControl>

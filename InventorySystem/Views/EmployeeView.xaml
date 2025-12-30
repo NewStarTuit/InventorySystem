@@ -1,0 +1,122 @@
+﻿<UserControl x:Class="InventorySystem.Views.EmployeeView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:InventorySystem.ViewModels"
+             xmlns:local="clr-namespace:InventorySystem.Helpers">
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" MinWidth="400"/>
+            <ColumnDefinition Width="350"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- Chap panel - Hodimlar ro'yxati -->
+        <Border Grid.Column="0" Style="{StaticResource CardPanel}">
+            <DockPanel>
+                <!-- Qidiruv paneli -->
+                <StackPanel DockPanel.Dock="Top" Margin="0,0,0,16">
+                    <TextBlock Text="🔍 Qidiruv" Style="{StaticResource FormLabel}"/>
+                    <TextBox Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+                             Padding="10"
+                             Tag="FIO yoki lavozim bo'yicha qidirish..."/>
+                </StackPanel>
+
+                <!-- Tugmalar -->
+                <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,8">
+                    <Button Content="🔄 Yangilash" 
+                            Command="{Binding RefreshCommand}"
+                            Style="{StaticResource SecondaryButton}"/>
+                </StackPanel>
+
+                <!-- DataGrid -->
+                <DataGrid ItemsSource="{Binding Employees}"
+                          ScrollViewer.VerticalScrollBarVisibility="Auto"
+                          ScrollViewer.CanContentScroll="True"
+                          MaxHeight="1100"
+                          SelectedItem="{Binding SelectedEmployee, Mode=TwoWay}">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="ID" Binding="{Binding Id}" Width="50"/>
+                        <DataGridTextColumn Header="F.I.O" Binding="{Binding FullName}" Width="*"/>
+                        <DataGridTextColumn Header="Lavozim" Binding="{Binding Position}" Width="150"/>
+                        <DataGridTextColumn Header="Qo'shilgan sana" 
+                                            Binding="{Binding CreatedAt, StringFormat=dd.MM.yyyy}" 
+                                            Width="120"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </DockPanel>
+        </Border>
+
+        <!-- O'ng panel - Qo'shish/Tahrirlash formasi -->
+        <Border Grid.Column="1" Style="{StaticResource CardPanel}">
+            <StackPanel>
+                <TextBlock Text="📝 Hodim ma'lumotlari" 
+                           FontSize="18" FontWeight="SemiBold" 
+                           Margin="0,0,0,16"/>
+
+                <!-- FIO -->
+                <TextBlock Text="F.I.O *" Style="{StaticResource FormLabel}"/>
+                <TextBox Text="{Binding NewFullName, UpdateSourceTrigger=PropertyChanged}"
+                         IsEnabled="{Binding IsEditing, Converter={x:Static local:InverseBoolConverter.Instance}, 
+                                    FallbackValue=True}"/>
+
+                <!-- Lavozim -->
+                <TextBlock Text="Lavozim *" Style="{StaticResource FormLabel}"/>
+                <!--<TextBox Text="{Binding NewPosition, UpdateSourceTrigger=PropertyChanged}"
+                         IsEnabled="{Binding IsEditing, Converter={x:Static local:InverseBoolConverter.Instance},
+                                    FallbackValue=True}"/>-->
+                <ComboBox ItemsSource="{Binding PositionsList}"
+                      SelectedItem="{Binding NewPosition}"
+                      IsEditable="True"
+                      Padding="10"/>
+
+                <!-- Tugmalar paneli -->
+                <StackPanel Margin="0,24,0,0">
+                    <!-- Yangi qo'shish -->
+                    <Button Content="➕ Yangi hodim qo'shish" 
+                            Command="{Binding AddCommand}"
+                            Style="{StaticResource SuccessButton}"
+                            Visibility="{Binding IsEditing, Converter={StaticResource BoolToVisibilityInverse}}"/>
+
+                    <!-- Tahrirlash tugmalari -->
+                    <StackPanel Visibility="{Binding SelectedEmployee, 
+                                             Converter={StaticResource NullToVisibility}}">
+                        <Separator Margin="0,16"/>
+
+                        <Button Content="✏️ Tahrirlash" 
+                                Command="{Binding EditCommand}"
+                                Style="{StaticResource PrimaryButton}"
+                                Visibility="{Binding IsEditing, Converter={StaticResource BoolToVisibilityInverse}}"/>
+
+                        <Button Content="💾 Saqlash" 
+                                Command="{Binding SaveCommand}"
+                                Style="{StaticResource SuccessButton}"
+                                Visibility="{Binding IsEditing, Converter={StaticResource BoolToVisibility}}"/>
+
+                        <Button Content="❌ Bekor qilish" 
+                                Command="{Binding CancelCommand}"
+                                Style="{StaticResource SecondaryButton}"
+                                Visibility="{Binding IsEditing, Converter={StaticResource BoolToVisibility}}"/>
+
+                        <Button Content="🗑️ O'chirish" 
+                                Command="{Binding DeleteCommand}"
+                                Style="{StaticResource DangerButton}"
+                                Margin="0,16,0,0"
+                                Visibility="{Binding IsEditing, Converter={StaticResource BoolToVisibilityInverse}}"/>
+                    </StackPanel>
+                </StackPanel>
+
+                <!-- Ma'lumot -->
+                <Border Background="#E3F2FD" CornerRadius="4" Padding="12" Margin="0,24,0,0">
+                    <TextBlock TextWrapping="Wrap" Foreground="#1565C0">
+                        <Run FontWeight="Bold">ℹ️ Eslatma:</Run>
+                        <LineBreak/>
+                        * belgilangan maydonlar to'ldirilishi shart.
+                        <LineBreak/>
+                        Hodim o'chirilganda unga biriktirilgan jihozlar 
+                        avtomatik ravishda omborga qaytarilmaydi.
+                    </TextBlock>
+                </Border>
+            </StackPanel>
+        </Border>
+    </Grid>
+</UserControl>
